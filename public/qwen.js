@@ -24,16 +24,28 @@
   const send=get('#send'), answer=get('article'), status=get('[role=status]');
   let request;
   get('.launch').onmousedown = e => e.preventDefault();
-  get('.launch').onclick = () => {
+  function openAssistant() {
     const selected = window.getSelection()?.toString().trim() || '';
     excerpt.value = selected.slice(0,2400);
     status.textContent = selected.length > 2400 ? 'Selection shortened to 2,400 characters.' : '';
+    root.append(dialog);
     dialog.showModal();
     question.focus();
-  };
+  }
+  get('.launch').onclick = openAssistant;
+  // The page launcher is inert while the app has a modal record open.
+  const drawer = document.getElementById('drawer');
+  drawer.addEventListener('mousedown', event => {
+    if (event.target.closest('[data-ask-qwen]')) event.preventDefault();
+  });
+  drawer.addEventListener('click', event => {
+    if (event.target.closest('[data-ask-qwen]')) openAssistant();
+  });
   get('#example').onclick = () => { question.value = question.placeholder; question.focus(); };
   get('#close').onclick = () => dialog.close();
   dialog.onclose = () => {
+    if (dialog.open) return;
+    dialog.remove();
     request?.abort();
     request = null;
     excerpt.value = question.value = answer.textContent = status.textContent = '';
@@ -75,5 +87,7 @@
       if (controller === request) send.disabled = false;
     }
   };
+  // Keep the closed assistant out of the app's dialog and landmark queries.
+  dialog.remove();
   document.body.append(host);
 })();

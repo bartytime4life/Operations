@@ -6,6 +6,7 @@ import { buildReport } from '../src/report.mjs';
 const read = file => readFileSync(new URL('../public/' + file, import.meta.url), 'utf8');
 const logo = 'data:image/svg+xml;base64,' + Buffer.from(read('mark.svg')).toString('base64');
 const template = read('index.html').replaceAll('/mark.svg', logo)
+  .replace('<script defer src="/qwen.js"></script>', '')
   .replace('<link rel="stylesheet" href="/style.css">', () => '<style>' + read('style.css') + '</style>');
 const app = read('app.js');
 mkdirSync('dist', { recursive: true });
