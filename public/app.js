@@ -106,7 +106,9 @@ function browse() {
     returns:'Review customer and vendor returns by line. Check fulfillment in Demand Desk, stock adjustments in Purchasing and credits in Ledger.',
     orders:'Compare each purchase order line with dock arrivals, posted receipts and vendor bills. Quantities are separate stages and never added together.',
     records:'Find a document, follow its links and compare revisions. Names are for display. Links use record IDs.',
-    checks:'Coverage describes the evidence available for each check. Partial checks can still raise findings.' };
+    checks: report.sourceReview
+      ? `Local source review · ${report.checks.filter(c=>c.state==='checked').length} of ${report.checks.length} checked. Open a rule to see its evidence, including cases with no matching activity.`
+      : 'Coverage describes the evidence available for each check. Partial checks can still raise findings.' };
   return (view==='checks'?sourceCards():'')+`<section class="panel browse">
     <p class="intro">${intro[view]}</p>
     <div class="tools">${search(view==='orders'?'Search vendor, item or linked ID':'Search '+view)}
@@ -302,6 +304,7 @@ function inspect(action,id,push=true) {
           <b>${e(row.item)} · ${e(row.id)} ${icon('go',15)}</b>${saleNumbers(row)}</button>`:refs([signal]);
       }).join('')}
       ${o.shared?'<p class="hint">Some materials below are shared with other demand. Their quantities are not for this order alone.</p>':''}
+      ${o.historical?.length?`<p class="hint">Earlier plans linked this order to ${e(o.historical.join(', '))}. Those requirements are now cancelled.</p>`:''}
       ${flagged.length?'<h3>Findings on linked records</h3>'+flagged.map(findingRow).join(''):''}
       ${relatedLines(o.signals)}
       <h3>Linked records</h3>${refs(o.refs)}`;
